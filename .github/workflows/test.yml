@@ -1,0 +1,34 @@
+name: Test action
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: extract
+        uses: ./
+        with:
+          pr_body: |
+            ## Type of change
+            bug fix
+
+            ## Purpose
+            testing node24 upgrade
+
+      - name: Verify outputs
+        run: |
+          if [ "${{ steps.extract.outputs.type_block }}" != "bug fix" ]; then
+            echo "type_block mismatch: '${{ steps.extract.outputs.type_block }}'"
+            exit 1
+          fi
+          if [ "${{ steps.extract.outputs.purpose_block }}" != "testing node24 upgrade" ]; then
+            echo "purpose_block mismatch: '${{ steps.extract.outputs.purpose_block }}'"
+            exit 1
+          fi
+          echo "OK"
